@@ -34,8 +34,8 @@ class EquipmentModelTests(unittest.TestCase):
         self.assertEqual(classifier.class_weight, "balanced")
         self.assertEqual(classifier.random_state, 42)
 
-    def test_real_prediction_data_is_classified_without_using_labels(self):
-        prediction_data = read_csv_path(ROOT / "설비_새데이터_예측용.csv")
+    def test_prediction_is_classified_without_using_labels(self):
+        prediction_data = self.training_data.iloc[:200].drop(columns=[TARGET_COLUMN])
         result = predict_frame(self.trained, prediction_data)
         self.assertEqual(len(result), 200)
         self.assertNotIn(TARGET_COLUMN, result.columns)
@@ -47,7 +47,9 @@ class EquipmentModelTests(unittest.TestCase):
         self.assertTrue(result["분류 결과"].equals(expected))
 
     def test_invalid_numeric_example_is_reported(self):
-        invalid_data = read_csv_path(ROOT / "설비_오류확인용.csv")
+        invalid_data = self.training_data.iloc[:3].drop(columns=[TARGET_COLUMN]).copy()
+        invalid_data["토크_Nm"] = invalid_data["토크_Nm"].astype(object)
+        invalid_data.loc[invalid_data.index[0], "토크_Nm"] = "숫자오류"
         with self.assertRaisesRegex(DataValidationError, "토크_Nm"):
             predict_frame(self.trained, invalid_data)
 
